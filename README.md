@@ -60,14 +60,14 @@ library(BiocManager)
 Loading **BiocManager** should display a message that indicates the
 version of Bioconductor that you are using.
 
-- _If you are using Bioconductor **3.23**:_
+- _If you are using Bioconductor >= **3.23**:_
     ```r
     BiocManager::install("igblastr")
     ```
   This will download and install the latest version of the package from
-  the Bioconductor 3.23 software repository.
+  the Bioconductor software repository.
 
-  Note that Bioconductor **3.23** was released on April 29, 2026 and
+  Note that Bioconductor **3.24** was released on November 25, 2026 and
   is the most recent release. It requires R 4.6. See
   <https://bioconductor.org/about/release-announcements/>
 
@@ -88,15 +88,16 @@ version of Bioconductor that you are using.
     if (!require("remotes", quietly=TRUE))
         BiocManager::install("remotes")
     
-    BiocManager::install("HyrienLab/igblastr@RELEASE_3_23")
+    BiocManager::install("HyrienLab/igblastr@RELEASE_3_24")
     ```
   This will install the latest version of the package where the issue
   w.r.t. internal data has been addressed.
 
   Alternatively, we strongly recommend that you update your installation to
-  Bioconductor 3.23 (requires R 4.6). This will allow you to install the
-  package with `BiocManager::install("igblastr")` and keep your installation
-  up-to-date by running `BiocManager::install()` on a regular basis.
+  the latest Bioconductor version (BioC 3.24, requires R 4.6). This will allow
+  you to install the package with `BiocManager::install("igblastr")` and keep
+  your installation up-to-date by running `BiocManager::install()` on a regular
+  basis.
 
 - _If you are using Bioconductor **3.21** (requires R 4.5):_
 
@@ -105,7 +106,7 @@ version of Bioconductor that you are using.
     if (!require("remotes", quietly=TRUE))
         BiocManager::install("remotes")
     
-    BiocManager::install("HyrienLab/igblastr@RELEASE_3_23")
+    BiocManager::install("HyrienLab/igblastr@RELEASE_3_24")
     ```
   This will install the latest version of the package.
 
@@ -114,7 +115,7 @@ version of Bioconductor that you are using.
   Bioconductor 3.21 software repository.
 
   Alternatively, like for Bioconductor **3.22** users, we strongly recommend
-  that you update your installation to Bioconductor 3.23. See above.
+  that you update your installation to Bioconductor 3.24. See above.
 
 
 #### Load igblastr
