@@ -49,7 +49,7 @@ jobs:
       fail-fast: false
       matrix:
         config:
-          - { os: ubuntu-latest, r: '4.7', bioc: '3.25', cont: "bioconductor/bioconductor_docker:devel", rspm: "https://packagemanager.rstudio.com/cran/__linux__/jammy/latest" }
+          - { os: ubuntu-latest, r: '4.7', bioc: '3.25', cont: "bioconductor/bioconductor_docker:devel", rspm: "https://packagemanager.posit.co/cran/__linux__/resolute/latest" }
           - { os: macOS-latest, r: '4.7', bioc: '3.25'}
           - { os: windows-latest, r: '4.7', bioc: '3.25'}
           ## Check https://github.com/r-lib/actions/tree/master/examples
