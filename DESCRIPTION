@@ -36,11 +36,13 @@ Depends: R (>= 4.2.0), tibble, Biostrings
 Imports: methods, utils, stats, tools,
 	R.utils, curl, httr, xml2, rvest, xtable, jsonlite,
 	BiocGenerics, S4Vectors, IRanges, GenomeInfoDb
-Suggests: Peptides, GenomicAlignments, parallel, testthat, knitr, rmarkdown,
+Suggests: Peptides, cigarillo, parallel, testthat, knitr, rmarkdown,
 	BiocStyle, ggplot2, dplyr, scales, ggseqlogo, airr
+Enhances: GenomicAlignments
 VignetteBuilder: knitr
 Collate:
 	utils.R
+	cigar-utils.R
 	ascii-viz-utils.R
 	internet-utils.R
 	long_to_wide_airr.R
@@ -102,7 +104,7 @@ Collate:
 	igbrowser.R
 	extract_sequence_region.R
 	percent_mutation.R
-	summarizeMismatches.R
+	summarize_mutations.R
 	net_charge.R
 	OAS-utils.R
 	zzz.R

@@ -2,10 +2,6 @@
 ### Tabulate mismatches and indels between query and germline sequences
 ### -------------------------------------------------------------------------
 
-### The functionality implemented in this file relies on the
-### GenomicAlignments package for the low-level CIGAR utilities and
-### the sequenceLayer() function.
-
 
 ### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 ### .extract_ROI_ranges()
@@ -221,8 +217,7 @@
     sequence_start <- AIRR_df[[sequence_start_colname]]
     sequence_end <- AIRR_df[[sequence_end_colname]]
 
-    projected_rseqs <-
-        GenomicAlignments::sequenceLayer(rseqs, cigar,
+    projected_rseqs <- project_sequences(rseqs, cigar,
                                          from="reference", to="query")
     qseqs <- DNAStringSet(AIRR_df$sequence)
     stopifnot(width(projected_rseqs)[nona_idx] == width(qseqs)[nona_idx])
@@ -231,9 +226,8 @@
     trimmed_rseqs <- subseq(projected_rseqs, sequence_start, sequence_end)
 
     ## Sanity checks.
-    expected_trimmed_lens <-
-        GenomicAlignments::cigarWidthAlongQuerySpace(cigar,
-                                                     after.soft.clipping=TRUE)
+    expected_trimmed_lens <- cigar_extent_along_query(cigar,
+                                                      after.soft.clipping=TRUE)
     expected_trimmed_lens <- expected_trimmed_lens[nona_idx]
     stopifnot(
         identical(width(trimmed_qseqs)[nona_idx], expected_trimmed_lens),
@@ -270,7 +264,7 @@
     cigar <- .extract_cigar(AIRR_df, region_type)
 
     ## Compute 'ins_ranges'.
-    ins_ranges <- GenomicAlignments::cigarRangesAlongQuerySpace(cigar, ops="I")
+    ins_ranges <- cigars_as_ranges_along_query(cigar, ops="I")
 
     ## Restrict ranges in 'ins_ranges' to the (fwr1_start, fwr4_end)
     ## interval.
@@ -303,10 +297,9 @@
     ##   expected to have one list element per row in 'AIRR_df'.
     ## - The number of ranges in 'del_ranges[[i]]'
     ##   and 'ref_del_ranges[[i]]' must be the same for all 1 <= i <= N.
-    del_ranges <- GenomicAlignments::cigarRangesAlongQuerySpace(cigar, ops="D")
+    del_ranges <- cigars_as_ranges_along_query(cigar, ops="D")
     stopifnot(all(width(unlist(del_ranges, use.names=FALSE)) == 0L))
-    ref_del_ranges <-
-        GenomicAlignments::cigarRangesAlongReferenceSpace(cigar, ops="D")
+    ref_del_ranges <- cigars_as_ranges_along_ref(cigar, ops="D")
     stopifnot(identical(lengths(del_ranges), lengths(ref_del_ranges)))
 
     ## Compute the "weights" of the deletions.

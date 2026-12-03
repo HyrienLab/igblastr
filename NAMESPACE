@@ -236,7 +236,7 @@ export(
     ## percent_mutation.R:
     percent_mutation,
 
-    ## summarizeMismatches.R:
+    ## summarize_mutations.R:
     tabulate_mismatches,
     tabulate_insertions,
     tabulate_deletions,
