@@ -17,7 +17,9 @@
 }
 
 ### Replacement for '<pkg>::<name>'.
-### Using this instead of `::` avoids the following 'R CMD check' WARNING:
+### Using this instead of `::` avoids the following 'R CMD check' warning
+### that we get when GenomicAlignments >= 1.51.1 is installed (the old CIGAR
+### utilities got removed from GenomicAlignments 1.51.1):
 ### * checking dependencies in R code ... WARNING
 ### Missing or unexported objects:
 ###   ‘GenomicAlignments::CIGAR_OPS’
