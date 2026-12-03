@@ -1,5 +1,5 @@
 ### =========================================================================
-### Tabulate mismatches and indels between query and germline sequences
+### Summarize mutations
 ### -------------------------------------------------------------------------
 
 
@@ -182,15 +182,21 @@
     call <- AIRR_df[[call_colname]]
     if (is.null(call))
         stop(wmsg("'AIRR_df' has no \"", call_colname, "\" column"))
-    call
+    ## In case of ambiguous call (i.e. when more than one allele was called)
+    ## we keep the first one.
+    call <- heads(strsplit(call, ",", fixed=TRUE), n=1L)
+    stopifnot(all(lengths(call) == 1L))
+    unlist(call, use.names=FALSE)
 }
 
-.extract_rseqs <- function(germline_db, call)
+.extract_rseqs <- function(germline_sequences, call)
 {
-    stopifnot(is(germline_db, "DNAStringSet"), !is.null(names(germline_db)))
+    stopifnot(is(germline_sequences, "DNAStringSet"),
+              !is.null(names(germline_sequences)))
     NOT_A_VALID_ALLELE_NAME <- "_not_a_valid_allele_name_"
     call[is.na(call)] <- NOT_A_VALID_ALLELE_NAME
-    c(germline_db, DNAStringSet(setNames("", NOT_A_VALID_ALLELE_NAME)))[call]
+    c(germline_sequences,
+      DNAStringSet(setNames("", NOT_A_VALID_ALLELE_NAME)))[call]
 }
 
 ### Returns the positions of the nucleotide mismatches in an IPosList object
@@ -199,18 +205,18 @@
 ### are returned.
 ### TODO: Look into obtaining 'rseqs' (see below) directly from
 ### the 'germline_alignment' column (or one of the '[vdj]_germline_alignment'
-### columns). If that works, then we can get rid of the 'germline_db' argument
-### which is inconvenient to use because it requires that the user still has
-### access to the germline or C-region db that was used by igblastn() to
-### produce 'AIRR_df'. In other words, .compute_mm_pos() would be able
+### columns). If that works, then we can get rid of the 'germline_sequences'
+### argument which is inconvenient to use because it requires that the user
+### still has access to the germline or C-region db that was used by igblastn()
+### to produce 'AIRR_df'. In other words, .compute_mm_pos() would be able
 ### to get everything it needs from 'AIRR_df' and nothing else, like
 ### .compute_ins_pos() and .compute_del_pos().
-.compute_mm_pos <- function(AIRR_df, region_type, germline_db)
+.compute_mm_pos <- function(AIRR_df, region_type, germline_sequences)
 {
     cigar <- .extract_cigar(AIRR_df, region_type)
     call <- .extract_call(AIRR_df, region_type)
     nona_idx <- which(!is.na(call))
-    rseqs <- .extract_rseqs(germline_db, call)
+    rseqs <- .extract_rseqs(germline_sequences, call)
     region_type <- tolower(region_type)
     sequence_start_colname <- paste0(region_type, "_sequence_start")
     sequence_end_colname <- paste0(region_type, "_sequence_end")
@@ -330,9 +336,9 @@
 ### Infer nb of nucleotide mismatches in each FWR/CDR region from
 ### a given CIGAR column (one of "[vdjc]_cigar").
 .tabulate_mismatches_for_region_type <-
-    function(AIRR_df, region_type, ROI_ranges, germline_db)
+    function(AIRR_df, region_type, ROI_ranges, germline_sequences)
 {
-    mm_pos <- .compute_mm_pos(AIRR_df, region_type, germline_db)
+    mm_pos <- .compute_mm_pos(AIRR_df, region_type, germline_sequences)
     .count_hits_per_ROI(mm_pos, ROI_ranges, FWRCDR_NAMES)
 }
 
@@ -363,44 +369,45 @@
 ### tabulate_deletions()
 ###
 
-.collapse_counts <- function(all_counts)
+.collapse_counts <- function(all_counts, sequence_ids)
 {
     a_dimnames <- list(NULL, colnames(all_counts[[1L]]), names(all_counts))
     a <- array(unlist(all_counts, use.names=FALSE),
                dim=c(dim(all_counts[[1L]]), length(all_counts)),
                dimnames=a_dimnames)
-    rowSums(a, dims=2L)
+    counts <- rowSums(a, dims=2L)
+    rownames(counts) <- sequence_ids
+    counts
 }
 
 tabulate_mismatches <- function(AIRR_df, germline_db_name, c_region_db_name="")
 {
-    ## TODO: Try to load GenomicAlignments namespace and fail graciously
-    ## if the package is not installed.
+    stop_if_cigar_utils_not_available()
     ROI_ranges <- .extract_ROI_ranges(AIRR_df)
     region_types <- VDJ_REGION_TYPES
     all_counts <- lapply(setNames(region_types, region_types),
         function(region_type) {
-            germline_db <- load_germline_sequences(germline_db_name,
-                                                   region_type)
+            germline_sequences <- load_germline_sequences(germline_db_name,
+                                                          region_type)
             .tabulate_mismatches_for_region_type(AIRR_df, region_type,
-                                                 ROI_ranges, germline_db)
+                                                 ROI_ranges,
+                                                 germline_sequences)
         })
-    if ("c_cigar" %in% colnames(AIRR_df)) {
-        if (c_region_db_name == "")
-            stop(wmsg("please specify the name of the C-region db ",
-                      "that was used to produce 'AIRR_df'"))
+    if (!identical(c_region_db_name, "")) {
+        if (!("c_cigar" %in% colnames(AIRR_df)))
+            stop(wmsg("only specify the name of a C-region db ",
+                      "when 'AIRR_df' has \"c_*\" columns"))
         c_region_db <- load_c_region_sequences(c_region_db_name)
         c_counts <- .tabulate_mismatches_for_region_type(AIRR_df, "C",
                                                  ROI_ranges, c_region_db)
         all_counts <- c(all_counts, list(C=c_counts))
     }
-    .collapse_counts(all_counts)
+    .collapse_counts(all_counts, AIRR_df$sequence_id)
 }
 
 tabulate_insertions <- function(AIRR_df)
 {
-    ## TODO: Try to load GenomicAlignments namespace and fail graciously
-    ## if the package is not installed.
+    stop_if_cigar_utils_not_available()
     ROI_ranges <- .extract_ROI_ranges(AIRR_df)
     region_types <- VDJC_REGION_TYPES
     all_counts <- lapply(setNames(region_types, region_types),
@@ -408,13 +415,12 @@ tabulate_insertions <- function(AIRR_df)
             .tabulate_insertions_for_region_type(AIRR_df, region_type,
                                                  ROI_ranges)
         })
-    .collapse_counts(all_counts)
+    .collapse_counts(all_counts, AIRR_df$sequence_id)
 }
 
 tabulate_deletions <- function(AIRR_df)
 {
-    ## TODO: Try to load GenomicAlignments namespace and fail graciously
-    ## if the package is not installed.
+    stop_if_cigar_utils_not_available()
     ROI_ranges <- .extract_ROI_ranges(AIRR_df, with.junctions=TRUE)
     region_types <- VDJC_REGION_TYPES
     all_counts <- lapply(setNames(region_types, region_types),
@@ -422,6 +428,6 @@ tabulate_deletions <- function(AIRR_df)
             .tabulate_deletions_for_region_type(AIRR_df, region_type,
                                                 ROI_ranges)
         })
-    .collapse_counts(all_counts)
+    .collapse_counts(all_counts, AIRR_df$sequence_id)
 }
 

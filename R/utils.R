@@ -15,17 +15,6 @@ wmsg2 <- function(..., margin=2)
            collapse=paste0("\n", strrep(" ", margin)))
 }
 
-### TODO: load_package_gracefully() was added to S4Vectors 0.47.6 so drop
-### this and use S4Vectors:::load_package_gracefully() instead in BioC >= 3.23.
-load_package_gracefully <- function(package, ...)
-{
-    if (!requireNamespace(package, quietly=TRUE))
-        stop("Could not load package ", package, ". Is it installed?\n\n  ",
-             wmsg("Note that ", ..., " requires the ", package, " package. ",
-                  "Please install it with:"),
-             "\n\n    BiocManager::install(\"", package, "\")")
-}
-
 ### "\xc2\xa0" is some kind of weird white space that sometimes creeps
 ### in when scrapping dirty HTML documents found on the internet.
 .WHITESPACES <- c(" ", "\t", "\r", "\n", "\xc2\xa0")

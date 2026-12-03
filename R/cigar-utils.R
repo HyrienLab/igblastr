@@ -1,5 +1,5 @@
 ### =========================================================================
-### Compatibility hacks
+### CIGAR utilities
 ### -------------------------------------------------------------------------
 ###
 ### Thin wrappers around some of the CIGAR utilities that are defined in the
@@ -10,11 +10,44 @@
 ###
 
 
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+### stop_if_cigar_utils_not_available()
+###
+
+.has_cigarillo <- function()
+{
+    requireNamespace("cigarillo", quietly=TRUE)
+}
+
 .has_usable_GenomicAlignments <- function()
 {
     requireNamespace("GenomicAlignments", quietly=TRUE) &&
     packageVersion("GenomicAlignments") < package_version("1.47.0")
 }
+
+.stop_on_cigar_utils_not_found <- function()
+{
+    stop(wmsg("You need the cigarillo package to use ",
+              "this functionality. Please install it with:"),
+         "\n\n    BiocManager::install(\"cigarillo\")\n\n  ",
+         wmsg("Note that if you're using Bioconductor 3.21 or older, then ",
+              "you need to install the GenomicAlignments package instead:"),
+         "\n\n    BiocManager::install(\"GenomicAlignments\")")
+}
+
+stop_if_cigar_utils_not_available <- function()
+{
+
+    if (!(.has_cigarillo() || .has_usable_GenomicAlignments()))
+        .stop_on_cigar_utils_not_found()
+}
+
+
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+### cigar_extent_along_query()
+### cigars_as_ranges_along_query()
+### cigars_as_ranges_along_ref()
+### project_sequences()
 
 ### Replacement for '<pkg>::<name>'.
 ### Using this instead of `::` avoids the following 'R CMD check' warning
@@ -33,14 +66,6 @@
     get(name, envir=ns, inherits=FALSE)
 }
 
-.stop_on_cigar_utils_not_found <- function()
-    stop(wmsg("You need the cigarillo package to use ",
-              "this functionality. Please install it with:"),
-         "\n\n    BiocManager::install(\"cigarillo\")\n\n  ",
-         wmsg("Note that if you're using Bioconductor 3.21 or older, then ",
-              "you need to install the GenomicAlignments package instead:"),
-         "\n\n    BiocManager::install(\"GenomicAlignments\")")
-
 ### For the CIGAR utilities defined in cigarillo, the default value for
 ### argument 'ops' is CIGAR_OPS. Since we cannot use this default value in
 ### our wrappers below (because CIGAR_OPS could be defined in cigarillo or
@@ -49,7 +74,7 @@
 {
     if (!is.null(ops))
         return(ops)
-    if (requireNamespace("cigarillo", quietly=TRUE))
+    if (.has_cigarillo())
         return(cigarillo::CIGAR_OPS)
     if (.has_usable_GenomicAlignments())
         return(.get("CIGAR_OPS", "GenomicAlignments"))
@@ -60,17 +85,17 @@ cigar_extent_along_query <-
     function(cigars, before.hard.clipping=FALSE, after.soft.clipping=FALSE,
                      flags=NULL)
 {
-    if (requireNamespace("cigarillo", quietly=TRUE))
+    if (.has_cigarillo())
         return(cigarillo::cigar_extent_along_query(cigars,
-                    before.hard.clipping=before.hard.clipping,
-                    after.soft.clipping=after.soft.clipping,
-                    flags=flags))
+                   before.hard.clipping=before.hard.clipping,
+                   after.soft.clipping=after.soft.clipping,
+                   flags=flags))
     if (.has_usable_GenomicAlignments()) {
         fun <- .get("cigarWidthAlongQuerySpace", "GenomicAlignments")
         return(fun(cigars,
-                    flag=flags,
-                    before.hard.clipping=before.hard.clipping,
-                    after.soft.clipping=after.soft.clipping))
+                   flag=flags,
+                   before.hard.clipping=before.hard.clipping,
+                   after.soft.clipping=after.soft.clipping))
     }
     .stop_on_cigar_utils_not_found()
 }
@@ -85,20 +110,19 @@ cigars_as_ranges_along_query <-
                      reduce.ranges=FALSE, with.ops=FALSE)
 {
     ops <- .normarg_ops(ops)
-    if (requireNamespace("cigarillo", quietly=TRUE)) {
+    if (.has_cigarillo())
         return(cigarillo::cigars_as_ranges_along_query(cigars,
-                    before.hard.clipping=before.hard.clipping,
-                    after.soft.clipping=after.soft.clipping,
-                    flags=flags, ops=ops, drop.empty.ranges=drop.empty.ranges,
-                    reduce.ranges=reduce.ranges, with.ops=with.ops))
-    }
+                   before.hard.clipping=before.hard.clipping,
+                   after.soft.clipping=after.soft.clipping,
+                   flags=flags, ops=ops, drop.empty.ranges=drop.empty.ranges,
+                   reduce.ranges=reduce.ranges, with.ops=with.ops))
     if (.has_usable_GenomicAlignments()) {
         fun <- .get("cigarRangesAlongQuerySpace", "GenomicAlignments")
         return(fun(cigars, flag=flags,
-                    before.hard.clipping=before.hard.clipping,
-                    after.soft.clipping=after.soft.clipping, ops=ops,
-                    drop.empty.ranges=drop.empty.ranges,
-                    reduce.ranges=reduce.ranges, with.ops=with.ops))
+                   before.hard.clipping=before.hard.clipping,
+                   after.soft.clipping=after.soft.clipping, ops=ops,
+                   drop.empty.ranges=drop.empty.ranges,
+                   reduce.ranges=reduce.ranges, with.ops=with.ops))
     }
     .stop_on_cigar_utils_not_found()
 }
@@ -113,19 +137,19 @@ cigars_as_ranges_along_ref <-
                      reduce.ranges=FALSE, with.ops=FALSE)
 {
     ops <- .normarg_ops(ops)
-    if (requireNamespace("cigarillo", quietly=TRUE))
+    if (.has_cigarillo())
         return(cigarillo::cigars_as_ranges_along_ref(cigars,
-                    N.regions.removed=N.regions.removed, flags=flags,
-                    lmmpos=lmmpos, f=f, ops=ops,
-                    drop.empty.ranges=drop.empty.ranges,
-                    reduce.ranges=reduce.ranges, with.ops=with.ops))
+                   N.regions.removed=N.regions.removed, flags=flags,
+                   lmmpos=lmmpos, f=f, ops=ops,
+                   drop.empty.ranges=drop.empty.ranges,
+                   reduce.ranges=reduce.ranges, with.ops=with.ops))
     if (.has_usable_GenomicAlignments()) {
         fun <- .get("cigarRangesAlongReferenceSpace", "GenomicAlignments")
         return(fun(cigars,
-                    flag=flags, N.regions.removed=N.regions.removed,
-                    pos=lmmpos, f=f, ops=ops,
-                    drop.empty.ranges=drop.empty.ranges,
-                    reduce.ranges=reduce.ranges, with.ops=with.ops))
+                   flag=flags, N.regions.removed=N.regions.removed,
+                   pos=lmmpos, f=f, ops=ops,
+                   drop.empty.ranges=drop.empty.ranges,
+                   reduce.ranges=reduce.ranges, with.ops=with.ops))
     }
     .stop_on_cigar_utils_not_found()
 }
@@ -134,15 +158,15 @@ project_sequences <- function(x, cigars, from="query", to="reference",
                               I.letter="-", D.letter="-", N.letter=".",
                               S.letter="+", H.letter="+")
 {
-    if (requireNamespace("cigarillo", quietly=TRUE))
+    if (.has_cigarillo())
         return(cigarillo::project_sequences(x, cigars, from=from, to=to,
-                    I.letter=I.letter, D.letter=D.letter, N.letter=N.letter,
-                    S.letter=S.letter, H.letter=H.letter))
+                   I.letter=I.letter, D.letter=D.letter, N.letter=N.letter,
+                   S.letter=S.letter, H.letter=H.letter))
     if (.has_usable_GenomicAlignments()) {
         fun <- .get("sequenceLayer", "GenomicAlignments")
         return(fun(x, cigars, from=from, to=to,
-                    D.letter=D.letter, N.letter=N.letter, I.letter=I.letter,
-                    S.letter=S.letter, H.letter=H.letter))
+                   D.letter=D.letter, N.letter=N.letter, I.letter=I.letter,
+                   S.letter=S.letter, H.letter=H.letter))
     }
     .stop_on_cigar_utils_not_found()
 }
