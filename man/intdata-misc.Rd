@@ -88,7 +88,7 @@ var_genes <- V_genes_with_varying_fwrcdr_boundaries(human_intdata0)
 var_genes  # 4 genes
 
 ## Display rows associated with gene IGHV4-31:
-subset(human_intdata0, allele2gene(allele_name) == "IGHV4-31")
+subset(human_intdata0, allele2genesegment(allele_name) == "IGHV4-31")
 
 ## Human germline V genes for which the CDR1 boundaries are not the
 ## same across all alleles:
@@ -97,7 +97,7 @@ var_genes <- V_genes_with_varying_fwrcdr_boundaries(human_intdata0,
 var_genes  # 2 genes
 
 ## Display rows associated with the genes in 'var_genes':
-subset(human_intdata0, allele2gene(allele_name) \%in\% var_genes)
+subset(human_intdata0, allele2genesegment(allele_name) \%in\% var_genes)
 
 ## ---------------------------------------------------------------------
 ## show_intdata_disagreements()

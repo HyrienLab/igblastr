@@ -15,13 +15,26 @@
 }
 
 \usage{
-read_igblastn_AIRR_output(out)
+read_igblastn_AIRR_output(out, add.gene.cols=FALSE)
 }
 
 \arguments{
   \item{out}{
     The path to a file containing the output produced by \code{igblastn}
     when \code{outfmt} is set to \code{"AIRR"} or 19.
+  }
+  \item{add.gene.cols}{
+    Must be \code{FALSE} (the default), \code{"segment"}, \code{"family"},
+    or \code{TRUE}.
+
+    If set to \code{"segment"}, \code{"family"}, or \code{TRUE}, then
+    \code{\link{add_gene_cols}()} will be called internally to add "gene
+    segment" and/or "gene family" columns to the returned data.frame.
+    Note that when \code{add.gene.cols} is set to \code{TRUE} then
+    \code{add_gene_cols()} will be called with \code{col.group="both"},
+    resulting in both groups of columns ("gene segment" and "gene family")
+    being added to the returned data.frame.
+    See \code{?\link{add_gene_cols}} for more information.
   }
 }
 
@@ -42,6 +55,9 @@ read_igblastn_AIRR_output(out)
           \emph{standalone executable} included in IgBLAST from R. This
           is the main function in the \pkg{igblastr} package.
 
+    \item \code{\link{add_gene_cols}} to add "gene segment" and/or "gene
+          family" columns to IgBLAST output.
+
     \item \code{\link{read_igblastn_fmt7_output}} to read and parse
           \code{igblastn} output format 7.
 
@@ -53,39 +69,58 @@ read_igblastn_AIRR_output(out)
 }
 
 \examples{
+## ---------------------------------------------------------------------
+## Preliminary steps
+## ---------------------------------------------------------------------
+
 if (!has_igblast()) install_igblast()
 
-## ---------------------------------------------------------------------
-## Access query sequences and select germline and C-region dbs to use
-## ---------------------------------------------------------------------
+query <- system.file(package="igblastr", "extdata",
+                     "BCR", "light_sequences.fasta")
+query <- head(readDNAStringSet(query), n=15L)
 
-## Files 'heavy_sequences.fasta' and 'light_sequences.fasta' included
-## in igblastr contain 250 paired heavy- and light- chain sequences (125
-## sequences in each file) downloaded from OAS (the Observed Antibody
-## Space database):
-fasta_files <- paste0(c("heavy", "light"), "_sequences.fasta")
-query <- system.file(package="igblastr", "extdata", "BCR", fasta_files)
-
-## Keep only the first 10 sequences from each file:
-query <- c(head(readDNAStringSet(query[[1L]]), n=10),
-           head(readDNAStringSet(query[[2L]]), n=10))
-
-## Select the germline and C-region dbs to use with igblastn():
 use_germline_db("_OGRDB.human.IGH+IGK+IGL.202605")
-use_c_region_db("_IMGT.human.IGH+IGK+IGL.202605")
-
-## ---------------------------------------------------------------------
-## Call igblastn()
-## ---------------------------------------------------------------------
+use_c_region_db("")  # no C-region
 
 out <- tempfile()
 igblastn(query, out=out)
-AIRR_df <- read_igblastn_AIRR_output(out)
 
-class(AIRR_df)
-dim(AIRR_df)  # 1 row per query sequence
+## ---------------------------------------------------------------------
+## read_igblastn_AIRR_output()
+## ---------------------------------------------------------------------
 
-tibble(AIRR_df)
+AIRR_df0 <- read_igblastn_AIRR_output(out)
+
+class(AIRR_df0)   # data.frame
+dim(AIRR_df0)     # 1 row per query sequence
+
+tibble(AIRR_df0)  # same as 'igblastn(query)'
+
+AIRR_df0[paste0(c("v", "d", "j"), "_call")]
+
+## Add the "gene segment" columns:
+AIRR_df1 <- read_igblastn_AIRR_output(out, add.gene.cols="segment")
+AIRR_df1[tail(names(AIRR_df1))]  # last 6 columns
+
+## Add the "gene family" columns:
+AIRR_df2 <- read_igblastn_AIRR_output(out, add.gene.cols="family")
+AIRR_df2[tail(names(AIRR_df2))]  # last 6 columns
+
+## Add the "gene segment" and "gene family" columns:
+AIRR_df3 <- read_igblastn_AIRR_output(out, add.gene.cols=TRUE)
+AIRR_df3[tail(names(AIRR_df3))]  # last 6 columns
+
+## Sanity checks:
+gene_segment_colnames <- paste0(c("v", "d", "j"), "_gene_segment")
+gene_family_colnames  <- paste0(c("v", "d", "j"), "_gene_family")
+stopifnot(
+  identical(class(AIRR_df0), "data.frame"),
+  identical(tibble(AIRR_df0), igblastn(query)),
+  identical(tail(names(AIRR_df1), n=3), gene_segment_colnames),
+  identical(tail(names(AIRR_df2), n=3), gene_family_colnames),
+  identical(tail(names(AIRR_df3), n=6), c(gene_segment_colnames,
+                                          gene_family_colnames))
+)
 }
 
 \keyword{manip}

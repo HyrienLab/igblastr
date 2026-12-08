@@ -22,6 +22,7 @@ igblastn(query, outfmt="AIRR",
          domain_system=c("imgt", "kabat"), ig_seqtype="auto",
          ...,
          out=NULL, parse.out=TRUE,
+         add.gene.cols=FALSE,
          show.in.browser=FALSE, show.command.only=FALSE)
 
 igblastn_help(long.help=FALSE, show.in.browser=FALSE)
@@ -220,6 +221,22 @@ igblastn_help(long.help=FALSE, show.in.browser=FALSE)
     in the \pkg{igblastr} package). The class attribute can be dropped with
     \code{unclass()}.
   }
+  \item{add.gene.cols}{
+    Must be \code{FALSE} (the default), \code{"segment"}, \code{"family"},
+    or \code{TRUE}.
+
+    Only supported when \code{outfmt} is set to \code{"AIRR"} (or 19).
+
+    If set to \code{"segment"}, \code{"family"}, or \code{TRUE}, then
+    \code{\link{add_gene_cols}()} will be called internally to add "gene
+    segment" and/or "gene family" columns to the returned AIRR-formatted
+    \link[tibble]{tibble}.
+    Note that when \code{add.gene.cols} is set to \code{TRUE} then
+    \code{add_gene_cols()} will be called with \code{col.group="both"},
+    resulting in both groups of columns ("gene segment" and "gene family")
+    being added to the returned AIRR-formatted \link[tibble]{tibble}.
+    See \code{?\link{add_gene_cols}} for more information.
+  }
   \item{show.in.browser}{
     For \code{igblastn()}: Whether the output of the \code{igblastn}
     \emph{standalone executable} should also be displayed in a browser
@@ -299,6 +316,9 @@ igblastn_help(long.help=FALSE, show.in.browser=FALSE)
 
     \item \code{\link{use_c_region_db}} to select the cached C-region db
           to use with \code{igblastn()}.
+
+    \item \code{\link{add_gene_cols}} to add "gene segment" and/or "gene
+          family" columns to IgBLAST output.
 
     \item \code{\link{igbrowser}} to display the annotated sequences
           returned by \code{igblastn()} in a browser.

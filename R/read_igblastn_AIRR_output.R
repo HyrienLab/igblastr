@@ -39,8 +39,21 @@
     AIRR_df
 }
 
+checkarg_add.gene.cols <- function(add.gene.cols)
+{
+    if (isTRUEorFALSE(add.gene.cols) ||
+        (isSingleString(add.gene.cols) &&
+         add.gene.cols %in% VALID_GENE_COL_GROUPS))
+        return()
+    ## We support 'add.gene.cols="both"' but it's unofficial and undocumented,
+    ## so we don't want to advertize it in the error message below.
+    valid_strings <- setdiff(VALID_GENE_COL_GROUPS, "both")
+    in1string <- paste0("\"", valid_strings, "\"", collapse=", ")
+    stop(wmsg("'add.gene.cols' must be TRUE, ", in1string, ", or FALSE"))
+}
+
 ### Read igblastn output format 19 (AIRR format). This is a .tsv file.
-read_igblastn_AIRR_output <- function(out)
+read_igblastn_AIRR_output <- function(out, add.gene.cols=FALSE)
 {
     ## Make sure to use 'tryLogical=FALSE'. By default, i.e.
     ## when 'tryLogical=TRUE', there's the risk that read.table()
@@ -50,6 +63,12 @@ read_igblastn_AIRR_output <- function(out)
     ## or F (Phe).
     AIRR_df <- read.table(out, header=TRUE, sep="\t",
                           tryLogical=FALSE, na.strings="")
-    .sanitize_AIRR_df(AIRR_df)
+    AIRR_df <- .sanitize_AIRR_df(AIRR_df)
+    if (!isFALSE(add.gene.cols)) {
+        checkarg_add.gene.cols(add.gene.cols)
+        col.group <- if (isTRUE(add.gene.cols)) "both" else add.gene.cols
+        AIRR_df <- add_gene_cols(AIRR_df, col.group=col.group)
+    }
+    AIRR_df
 }
 

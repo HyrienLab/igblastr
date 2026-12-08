@@ -43,7 +43,7 @@ write_intdata_to_db <- function(ndm_data, db_path,
 .extract_gene_names_as_factor <- function(intdata)
 {
     allele_names <- get_intdata_col(intdata, "allele_name")
-    gene_names <- allele2gene(allele_names)
+    gene_names <- allele2genesegment(allele_names)
     unique_gene_names <- unique(gene_names)
     factor(gene_names, levels=unique_gene_names)
 }
