@@ -73,8 +73,8 @@ V_allele_has_stop_codon(V_alleles, intdata)
     \item The \code{\link{translate_codons}} function upon which
           \code{translate_V_alleles()} is based.
 
-    \item \code{\link{allele2gene}} to go from germline gene allele names
-          to germline gene names.
+    \item \code{\link{allele2gene}} to infer the gene segments and families
+          from a vector of allele names.
 
     \item IgBLAST is described at
           \url{https://pubmed.ncbi.nlm.nih.gov/23671333/}.

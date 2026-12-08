@@ -1,9 +1,9 @@
 
 test_that("percent_mutation()", {
-    use_germline_db("_OGRDB.human.IGH+IGK+IGL.202605")
     query <- system.file(package="igblastr", "extdata",
                          "BCR", "light_sequences.fasta")
     query <- head(readDNAStringSet(query), n=10L)
+    use_germline_db("_OGRDB.human.IGH+IGK+IGL.202605")
     AIRR_df <- igblastn(query)
 
     EXPECTED_COLNAMES <- c("sequence_id", "locus",

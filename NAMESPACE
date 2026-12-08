@@ -80,6 +80,8 @@ export(
     translate_codons,
 
     ## allele2gene.R:
+    allele2genesegment,
+    allele2genefamily,
     allele2gene,
 
     ## parse_imgt_fasta_headers.R:
@@ -219,6 +221,11 @@ export(
     list_outfmt7_specifiers,
     parse_outfmt7,
     read_igblastn_fmt7_output,
+
+    ## add_gene_cols.R:
+    compute_gene_segment_cols,
+    compute_gene_family_cols,
+    add_gene_cols,
 
     ## read_igblastn_AIRR_output.R:
     read_igblastn_AIRR_output,

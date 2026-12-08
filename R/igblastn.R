@@ -234,11 +234,13 @@ igblastn <- function(query, outfmt="AIRR",
                      domain_system=c("imgt", "kabat"), ig_seqtype="auto",
                      ...,
                      out=NULL, parse.out=TRUE,
+                     add.gene.cols=FALSE,
                      show.in.browser=FALSE, show.command.only=FALSE)
 {
     domain_system <- match.arg(domain_system)
     if (!isTRUEorFALSE(parse.out))
         stop(wmsg("'parse.out' must be TRUE or FALSE"))
+    checkarg_add.gene.cols(add.gene.cols)
     if (!isTRUEorFALSE(show.in.browser))
         stop(wmsg("'show.in.browser' must be TRUE or FALSE"))
     if (!isTRUEorFALSE(show.command.only))
@@ -248,6 +250,9 @@ igblastn <- function(query, outfmt="AIRR",
     query <- .normarg_query(query)
     outfmt <- .normarg_outfmt(outfmt)
     outfmt_nb <- .extract_outfmt_nb(outfmt)
+    if (!isFALSE(add.gene.cols) && outfmt_nb != 19L)
+        stop(wmsg("setting 'add.gene.cols' is only supported ",
+                  "when 'outfmt' is set to \"AIRR\" (or 19)"))
 
     ## Collect arguments that will be passed to igblastn standalone executable.
     cmd_args <- prepare_igblastn_cmdline_args(
@@ -289,7 +294,7 @@ igblastn <- function(query, outfmt="AIRR",
 
     if (outfmt_nb == 19L) {
         if (show.in.browser || parse.out)
-            AIRR_df <- read_igblastn_AIRR_output(cmd_args$out)
+            AIRR_df <- read_igblastn_AIRR_output(cmd_args$out, add.gene.cols)
         if (show.in.browser)
             display_data_frame_in_browser(AIRR_df)
         if (parse.out) {
